@@ -320,4 +320,4 @@ def search_word():
 if __name__ == '__main__':
     print("启动考研英语真题词汇统计分析系统...")
     print(f"数据年份范围: {data_cache.years[0]} - {data_cache.years[-1]}")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=5000)

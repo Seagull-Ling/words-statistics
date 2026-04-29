@@ -47,58 +47,6 @@ def simplify_word_legacy(word):
 
 simplify_word = simplify_word_legacy
 
-try:
-    import nltk
-    from nltk.stem import WordNetLemmatizer
-    from nltk.corpus import wordnet
-    
-    nltk_available = False
-    try:
-        nltk.data.find('corpora/wordnet')
-        nltk.data.find('corpora/wordnet_ic')
-        nltk.data.find('taggers/averaged_perceptron_tagger')
-        nltk_available = True
-    except LookupError:
-        try:
-            nltk.download('wordnet', quiet=True)
-            nltk.download('averaged_perceptron_tagger', quiet=True)
-            nltk_available = True
-        except:
-            pass
-    
-    if nltk_available:
-        lemmatizer = WordNetLemmatizer()
-        
-        def get_wordnet_pos(tag):
-            if tag.startswith('J'):
-                return wordnet.ADJ
-            elif tag.startswith('V'):
-                return wordnet.VERB
-            elif tag.startswith('N'):
-                return wordnet.NOUN
-            elif tag.startswith('R'):
-                return wordnet.ADV
-            else:
-                return wordnet.NOUN
-        
-        def simplify_word_nltk(word):
-            try:
-                word = word.lower().strip()
-                if len(word) <= 2:
-                    return word
-                
-                tag = nltk.pos_tag([word])[0][1]
-                wn_tag = get_wordnet_pos(tag)
-                lemma = lemmatizer.lemmatize(word, pos=wn_tag)
-                return lemma
-            except:
-                return simplify_word_legacy(word)
-        
-        simplify_word = simplify_word_nltk
-            
-except ImportError:
-    simplify_word = simplify_word_legacy
-
 
 def load_words_from_file(filepath):
     """

@@ -1330,7 +1330,50 @@
         }
 
         function showWordDetail(wordInfo) {
-            showWordDetailGeneric(wordInfo, 'study-');
+            const detail = document.getElementById('study-detail');
+            detail.classList.remove('hidden');
+
+            document.getElementById('detail-word').textContent = wordInfo.word;
+            document.getElementById('detail-pos').textContent = wordInfo.pos || '';
+            document.getElementById('detail-definition').textContent = wordInfo.definition;
+
+            if (wordInfo.examples && wordInfo.examples.length > 0) {
+                document.getElementById('detail-examples-section').classList.remove('hidden');
+                document.getElementById('detail-examples').innerHTML = 
+                    wordInfo.examples.map(ex => `<p style="margin-bottom: 10px; padding: 10px; background: #fff; border-radius: 8px;">"${ex}"</p>`).join('');
+            } else {
+                document.getElementById('detail-examples-section').classList.add('hidden');
+            }
+
+            if (wordInfo.years_appeared && wordInfo.years_appeared.length > 0) {
+                document.getElementById('detail-years-section').classList.remove('hidden');
+                document.getElementById('detail-years').textContent = wordInfo.years_appeared.join('年, ') + '年';
+            } else {
+                document.getElementById('detail-years-section').classList.add('hidden');
+            }
+
+            if (wordInfo.synonyms && wordInfo.synonyms.length > 0) {
+                document.getElementById('detail-synonyms-section').classList.remove('hidden');
+                document.getElementById('detail-synonyms').innerHTML = 
+                    wordInfo.synonyms.map(s => `<span class="tag">${s}</span>`).join('');
+            } else {
+                document.getElementById('detail-synonyms-section').classList.add('hidden');
+            }
+
+            if (wordInfo.antonyms && wordInfo.antonyms.length > 0) {
+                document.getElementById('detail-antonyms-section').classList.remove('hidden');
+                document.getElementById('detail-antonyms').innerHTML = 
+                    wordInfo.antonyms.map(a => `<span class="tag antonym">${a}</span>`).join('');
+            } else {
+                document.getElementById('detail-antonyms-section').classList.add('hidden');
+            }
+
+            if (wordInfo.root_analysis) {
+                document.getElementById('detail-root-section').classList.remove('hidden');
+                document.getElementById('detail-root').textContent = wordInfo.root_analysis;
+            } else {
+                document.getElementById('detail-root-section').classList.add('hidden');
+            }
         }
 
         function showWordDetailGeneric(wordInfo, prefix) {

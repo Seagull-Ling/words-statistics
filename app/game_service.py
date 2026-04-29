@@ -2,7 +2,13 @@ import random
 import re
 from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
-from .data_loader import VocabularyData, ExamData
+from .data_loader import (
+    VocabularyData, 
+    ExamData, 
+    get_word_examples, 
+    build_synonym_antonym_dict,
+    get_root_analysis
+)
 
 @dataclass
 class SpellingGameSession:
@@ -32,8 +38,39 @@ class GameService:
     ):
         self.vocab_dict = vocab_dict
         self.exam_data_list = exam_data_list
+        self.synonym_dict = build_synonym_antonym_dict()
         self.spelling_sessions: Dict[str, SpellingGameSession] = {}
         self.fast_challenges: Dict[str, FastSpellingChallenge] = {}
+    
+    def _get_word_info(self, word: VocabularyData) -> Dict:
+        examples = get_word_examples(word.word, self.exam_data_list)
+        word.examples = [ex[1] for ex in examples]
+        word.years_appeared = [ex[0] for ex in examples]
+        
+        if word.word in self.synonym_dict:
+            word.synonyms, word.antonyms = self.synonym_dict[word.word]
+        else:
+            word.synonyms = []
+            word.antonyms = []
+        
+        word.root_analysis = get_root_analysis(word.word)
+        
+        word.frequency = sum(
+            exam.word_freq.get(word.word, 0) 
+            for exam in self.exam_data_list
+        )
+        
+        return {
+            "word": word.word,
+            "definition": word.definition,
+            "pos": word.pos,
+            "examples": word.examples[:3] if word.examples else [],
+            "years_appeared": word.years_appeared[:3] if word.years_appeared else [],
+            "synonyms": word.synonyms,
+            "antonyms": word.antonyms,
+            "root_analysis": word.root_analysis,
+            "frequency": word.frequency
+        }
     
     def _get_random_game_word(self, min_length: int = 4, max_length: int = 10) -> Optional[VocabularyData]:
         available_words = [
@@ -103,6 +140,8 @@ class GameService:
         user_answer = user_answer.strip().upper()
         session.total_played += 1
         
+        word_info = self._get_word_info(session.current_word)
+        
         if user_answer == correct_word.upper():
             session.correct_count += 1
             session.streak += 1
@@ -116,11 +155,7 @@ class GameService:
                 "message": f"太棒了！'{correct_word.upper()}' 是正确答案！",
                 "score_gained": base_score + streak_bonus,
                 "streak": session.streak,
-                "word_info": {
-                    "word": correct_word,
-                    "definition": session.current_word.definition,
-                    "pos": session.current_word.pos
-                }
+                "word_info": word_info
             }
             
             word = self._get_random_game_word()
@@ -139,11 +174,7 @@ class GameService:
                 "correct": False,
                 "message": f"不太对。正确答案是 '{correct_word.upper()}'。别灰心，继续加油！",
                 "correct_answer": correct_word.upper(),
-                "word_info": {
-                    "word": correct_word,
-                    "definition": session.current_word.definition,
-                    "pos": session.current_word.pos
-                },
+                "word_info": word_info,
                 **self._get_scrambled_game_state(session_id)
             }
     
@@ -261,6 +292,23 @@ class GameService:
         correct_word = current_word["word"]
         user_answer = user_answer.strip().upper()
         
+        vocab_word = self.vocab_dict.get(correct_word.lower())
+        word_info = None
+        if vocab_word:
+            word_info = self._get_word_info(vocab_word)
+        else:
+            word_info = {
+                "word": correct_word,
+                "definition": current_word["definition"],
+                "pos": current_word["pos"],
+                "examples": [],
+                "years_appeared": [],
+                "synonyms": [],
+                "antonyms": [],
+                "root_analysis": "",
+                "frequency": 0
+            }
+        
         challenge.current_index += 1
         
         if user_answer == correct_word.upper():
@@ -270,22 +318,14 @@ class GameService:
                 "correct": True,
                 "message": "正确！+10分",
                 "score_gained": 10,
-                "word_info": {
-                    "word": correct_word,
-                    "definition": current_word["definition"],
-                    "pos": current_word["pos"]
-                }
+                "word_info": word_info
             }
         else:
             result = {
                 "correct": False,
                 "message": f"错误。正确答案是 '{correct_word.upper()}'",
                 "correct_answer": correct_word.upper(),
-                "word_info": {
-                    "word": correct_word,
-                    "definition": current_word["definition"],
-                    "pos": current_word["pos"]
-                }
+                "word_info": word_info
             }
         
         result.update(self._get_fast_challenge_state(session_id))

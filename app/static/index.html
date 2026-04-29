@@ -840,6 +840,37 @@
                         <button class="btn btn-secondary" onclick="getScrambledHint()">提示</button>
                     </div>
 
+                    <div id="scrambled-detail" class="word-detail hidden">
+                        <div class="word-header">
+                            <span class="word" id="scrambled-detail-word"></span>
+                            <span class="pos" id="scrambled-detail-pos"></span>
+                        </div>
+                        <div class="section">
+                            <div class="section-title">📝 释义</div>
+                            <div class="section-content" id="scrambled-detail-definition"></div>
+                        </div>
+                        <div id="scrambled-detail-examples-section" class="section hidden">
+                            <div class="section-title">📚 真题例句</div>
+                            <div class="section-content" id="scrambled-detail-examples"></div>
+                        </div>
+                        <div id="scrambled-detail-years-section" class="section hidden">
+                            <div class="section-title">📅 出现年份</div>
+                            <div class="section-content" id="scrambled-detail-years"></div>
+                        </div>
+                        <div id="scrambled-detail-synonyms-section" class="section hidden">
+                            <div class="section-title">🔄 同义词</div>
+                            <div class="tag-list" id="scrambled-detail-synonyms"></div>
+                        </div>
+                        <div id="scrambled-detail-antonyms-section" class="section hidden">
+                            <div class="section-title">↩️ 反义词</div>
+                            <div class="tag-list" id="scrambled-detail-antonyms"></div>
+                        </div>
+                        <div id="scrambled-detail-root-section" class="section hidden">
+                            <div class="section-title">🌱 词根词缀</div>
+                            <div class="section-content" id="scrambled-detail-root"></div>
+                        </div>
+                    </div>
+
                     <div style="text-align: center; margin-top: 20px;">
                         <button class="btn btn-secondary" onclick="backToGameMenu()">返回菜单</button>
                     </div>
@@ -878,6 +909,37 @@
                     <div class="input-group">
                         <input type="text" id="fast-input" placeholder="请输入单词" autocomplete="off">
                         <button class="btn btn-primary" onclick="submitFastAnswer()">提交</button>
+                    </div>
+
+                    <div id="fast-detail" class="word-detail hidden">
+                        <div class="word-header">
+                            <span class="word" id="fast-detail-word"></span>
+                            <span class="pos" id="fast-detail-pos"></span>
+                        </div>
+                        <div class="section">
+                            <div class="section-title">📝 释义</div>
+                            <div class="section-content" id="fast-detail-definition"></div>
+                        </div>
+                        <div id="fast-detail-examples-section" class="section hidden">
+                            <div class="section-title">📚 真题例句</div>
+                            <div class="section-content" id="fast-detail-examples"></div>
+                        </div>
+                        <div id="fast-detail-years-section" class="section hidden">
+                            <div class="section-title">📅 出现年份</div>
+                            <div class="section-content" id="fast-detail-years"></div>
+                        </div>
+                        <div id="fast-detail-synonyms-section" class="section hidden">
+                            <div class="section-title">🔄 同义词</div>
+                            <div class="tag-list" id="fast-detail-synonyms"></div>
+                        </div>
+                        <div id="fast-detail-antonyms-section" class="section hidden">
+                            <div class="section-title">↩️ 反义词</div>
+                            <div class="tag-list" id="fast-detail-antonyms"></div>
+                        </div>
+                        <div id="fast-detail-root-section" class="section hidden">
+                            <div class="section-title">🌱 词根词缀</div>
+                            <div class="section-content" id="fast-detail-root"></div>
+                        </div>
                     </div>
 
                     <div id="fast-result" class="result-card hidden">
@@ -1268,49 +1330,78 @@
         }
 
         function showWordDetail(wordInfo) {
-            const detail = document.getElementById('study-detail');
+            showWordDetailGeneric(wordInfo, 'study-');
+        }
+
+        function showWordDetailGeneric(wordInfo, prefix) {
+            const detail = document.getElementById(prefix + 'detail');
+            if (!detail) return;
             detail.classList.remove('hidden');
 
-            document.getElementById('detail-word').textContent = wordInfo.word;
-            document.getElementById('detail-pos').textContent = wordInfo.pos || '';
-            document.getElementById('detail-definition').textContent = wordInfo.definition;
+            const wordEl = document.getElementById(prefix + 'detail-word');
+            const posEl = document.getElementById(prefix + 'detail-pos');
+            const defEl = document.getElementById(prefix + 'detail-definition');
+            
+            if (wordEl) wordEl.textContent = wordInfo.word;
+            if (posEl) posEl.textContent = wordInfo.pos || '';
+            if (defEl) defEl.textContent = wordInfo.definition;
 
-            if (wordInfo.examples && wordInfo.examples.length > 0) {
-                document.getElementById('detail-examples-section').classList.remove('hidden');
-                document.getElementById('detail-examples').innerHTML = 
-                    wordInfo.examples.map(ex => `<p style="margin-bottom: 10px; padding: 10px; background: #fff; border-radius: 8px;">"${ex}"</p>`).join('');
-            } else {
-                document.getElementById('detail-examples-section').classList.add('hidden');
+            const examplesSection = document.getElementById(prefix + 'detail-examples-section');
+            const examplesEl = document.getElementById(prefix + 'detail-examples');
+            if (examplesSection && examplesEl) {
+                if (wordInfo.examples && wordInfo.examples.length > 0) {
+                    examplesSection.classList.remove('hidden');
+                    examplesEl.innerHTML = 
+                        wordInfo.examples.map(ex => `<p style="margin-bottom: 10px; padding: 10px; background: #fff; border-radius: 8px;">"${ex}"</p>`).join('');
+                } else {
+                    examplesSection.classList.add('hidden');
+                }
             }
 
-            if (wordInfo.years_appeared && wordInfo.years_appeared.length > 0) {
-                document.getElementById('detail-years-section').classList.remove('hidden');
-                document.getElementById('detail-years').textContent = wordInfo.years_appeared.join('年, ') + '年';
-            } else {
-                document.getElementById('detail-years-section').classList.add('hidden');
+            const yearsSection = document.getElementById(prefix + 'detail-years-section');
+            const yearsEl = document.getElementById(prefix + 'detail-years');
+            if (yearsSection && yearsEl) {
+                if (wordInfo.years_appeared && wordInfo.years_appeared.length > 0) {
+                    yearsSection.classList.remove('hidden');
+                    yearsEl.textContent = wordInfo.years_appeared.join('年, ') + '年';
+                } else {
+                    yearsSection.classList.add('hidden');
+                }
             }
 
-            if (wordInfo.synonyms && wordInfo.synonyms.length > 0) {
-                document.getElementById('detail-synonyms-section').classList.remove('hidden');
-                document.getElementById('detail-synonyms').innerHTML = 
-                    wordInfo.synonyms.map(s => `<span class="tag">${s}</span>`).join('');
-            } else {
-                document.getElementById('detail-synonyms-section').classList.add('hidden');
+            const synonymsSection = document.getElementById(prefix + 'detail-synonyms-section');
+            const synonymsEl = document.getElementById(prefix + 'detail-synonyms');
+            if (synonymsSection && synonymsEl) {
+                if (wordInfo.synonyms && wordInfo.synonyms.length > 0) {
+                    synonymsSection.classList.remove('hidden');
+                    synonymsEl.innerHTML = 
+                        wordInfo.synonyms.map(s => `<span class="tag">${s}</span>`).join('');
+                } else {
+                    synonymsSection.classList.add('hidden');
+                }
             }
 
-            if (wordInfo.antonyms && wordInfo.antonyms.length > 0) {
-                document.getElementById('detail-antonyms-section').classList.remove('hidden');
-                document.getElementById('detail-antonyms').innerHTML = 
-                    wordInfo.antonyms.map(a => `<span class="tag antonym">${a}</span>`).join('');
-            } else {
-                document.getElementById('detail-antonyms-section').classList.add('hidden');
+            const antonymsSection = document.getElementById(prefix + 'detail-antonyms-section');
+            const antonymsEl = document.getElementById(prefix + 'detail-antonyms');
+            if (antonymsSection && antonymsEl) {
+                if (wordInfo.antonyms && wordInfo.antonyms.length > 0) {
+                    antonymsSection.classList.remove('hidden');
+                    antonymsEl.innerHTML = 
+                        wordInfo.antonyms.map(a => `<span class="tag antonym">${a}</span>`).join('');
+                } else {
+                    antonymsSection.classList.add('hidden');
+                }
             }
 
-            if (wordInfo.root_analysis) {
-                document.getElementById('detail-root-section').classList.remove('hidden');
-                document.getElementById('detail-root').textContent = wordInfo.root_analysis;
-            } else {
-                document.getElementById('detail-root-section').classList.add('hidden');
+            const rootSection = document.getElementById(prefix + 'detail-root-section');
+            const rootEl = document.getElementById(prefix + 'detail-root');
+            if (rootSection && rootEl) {
+                if (wordInfo.root_analysis) {
+                    rootSection.classList.remove('hidden');
+                    rootEl.textContent = wordInfo.root_analysis;
+                } else {
+                    rootSection.classList.add('hidden');
+                }
             }
         }
 
@@ -1340,6 +1431,11 @@
             document.getElementById('scrambled-score').textContent = data.score || 0;
             document.getElementById('scrambled-streak').textContent = data.streak || 0;
             document.getElementById('scrambled-correct').textContent = data.correct_count || 0;
+
+            const scrambledDetail = document.getElementById('scrambled-detail');
+            if (scrambledDetail) {
+                scrambledDetail.classList.add('hidden');
+            }
 
             if (data.current_puzzle) {
                 document.getElementById('scrambled-definition').textContent = data.current_puzzle.definition;
@@ -1378,6 +1474,10 @@
                 const feedback = document.getElementById('scrambled-feedback');
                 feedback.classList.remove('hidden', 'correct', 'incorrect');
                 
+                if (data.word_info) {
+                    showWordDetailGeneric(data.word_info, 'scrambled-');
+                }
+                
                 if (data.correct) {
                     feedback.classList.add('correct');
                     feedback.innerHTML = `<strong>🎉 太棒了！</strong> ${data.message} 得分 +${data.score_gained}`;
@@ -1385,7 +1485,7 @@
                     setTimeout(() => {
                         feedback.classList.add('hidden');
                         updateScrambledUI(data);
-                    }, 2000);
+                    }, 3000);
                 } else {
                     feedback.classList.add('incorrect');
                     feedback.innerHTML = `<strong>❌ 不对哦</strong> ${data.message}`;
@@ -1393,7 +1493,7 @@
                     setTimeout(() => {
                         feedback.classList.add('hidden');
                         updateScrambledUI(data);
-                    }, 2500);
+                    }, 3000);
                 }
             } catch (error) {
                 console.error('提交打乱游戏答案失败:', error);
@@ -1441,6 +1541,11 @@
             document.getElementById('fast-score').textContent = data.score || 0;
             document.getElementById('fast-total').textContent = data.total_questions || 10;
 
+            const fastDetail = document.getElementById('fast-detail');
+            if (fastDetail) {
+                fastDetail.classList.add('hidden');
+            }
+
             if (data.game_over) {
                 document.getElementById('fast-result').classList.remove('hidden');
                 document.getElementById('fast-final-score').textContent = data.final_score || 0;
@@ -1485,6 +1590,10 @@
                 const feedback = document.getElementById('fast-feedback');
                 feedback.classList.remove('hidden', 'correct', 'incorrect');
                 
+                if (data.word_info) {
+                    showWordDetailGeneric(data.word_info, 'fast-');
+                }
+                
                 if (data.correct) {
                     feedback.classList.add('correct');
                     feedback.innerHTML = `<strong>✅ 正确！</strong> ${data.message}`;
@@ -1496,7 +1605,7 @@
                 setTimeout(() => {
                     feedback.classList.add('hidden');
                     updateFastUI(data);
-                }, 1500);
+                }, 2500);
             } catch (error) {
                 console.error('提交快速游戏答案失败:', error);
             }
